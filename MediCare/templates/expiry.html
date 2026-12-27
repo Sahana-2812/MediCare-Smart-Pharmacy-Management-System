@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Management | MediCare</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263b35;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #123c32;
+            position: fixed;
+            padding: 25px 18px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .sidebar h4 {
+            font-size: 11px;
+            color: #a9c4ba;
+            margin: 25px 10px 12px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            border-radius: 7px;
+            color: white !important;
+            text-decoration: none !important;
+            font-size: 14px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #246b55;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+            color: #183d32;
+        }
+
+        .description {
+            color: #718078;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .user {
+            background: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            font-size: 13px;
+            color: #718078;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 28px;
+        }
+
+        .expired-number { color: #d04444; }
+        .soon-number { color: #d58b20; }
+        .safe-number { color: #218653; }
+
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .table-card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #eaf2ee;
+            color: #285443;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .expired {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        .soon {
+            background: #fff2dc;
+            color: #b87916;
+        }
+
+        .safe {
+            background: #e4f5e9;
+            color: #218653;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #89968f;
+        }
+
+        @media(max-width: 900px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">MediCare</div>
+
+        <h4>MAIN MENU</h4>
+
+        <a href="{{ url_for('dashboard') }}" class="menu-item">Dashboard</a>
+        <a href="{{ url_for('medicines') }}" class="menu-item">Medicine Catalogue</a>
+        <a href="{{ url_for('inventory') }}" class="menu-item">Inventory Management</a>
+        <a href="{{ url_for('availability') }}" class="menu-item">Medicine Availability</a>
+
+        <h4>MANAGEMENT</h4>
+
+        <a href="{{ url_for('expiry') }}" class="menu-item active">Expiry Management</a>
+        <a href="{{ url_for('billing') }}" class="menu-item">Billing</a>
+        <a href="{{ url_for('sales_history') }}" class="menu-item">Sales History</a>
+
+        <h4>OTHER</h4>
+
+        <a href="{{ url_for('settings') }}" class="menu-item">
+            Settings
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Expiry Management</h1>
+                <p class="description">
+                    Monitor medicine batch expiry dates and prevent expired stock sales.
+                </p>
+            </div>
+
+            <div class="user">Administrator</div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="cards">
+
+            <div class="card">
+                <p>Expired Batches</p>
+                <h2 class="expired-number">
+                    {{ expiry_summary['expired_count'] or 0 }}
+                </h2>
+            </div>
+
+            <div class="card">
+                <p>Expiring Within 30 Days</p>
+                <h2 class="soon-number">
+                    {{ expiry_summary['expiring_count'] or 0 }}
+                </h2>
+            </div>
+
+            <div class="card">
+                <p>Safe Batches</p>
+                <h2 class="safe-number">
+                    {{ expiry_summary['safe_count'] or 0 }}
+                </h2>
+            </div>
+
+        </div>
+
+        <!-- EXPIRY TABLE -->
+
+        <section class="table-card">
+
+            <h2>Batch Expiry Details</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Medicine ID</th>
+                            <th>Medicine Name</th>
+                            <th>Batch Number</th>
+                            <th>Quantity</th>
+                            <th>Expiry Date</th>
+                            <th>Supplier</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in inventory %}
+
+                        <tr>
+                            <td>{{ item['medicine_id'] }}</td>
+                            <td><strong>{{ item['medicine_name'] }}</strong></td>
+                            <td>{{ item['batch_number'] }}</td>
+                            <td>{{ item['quantity'] }}</td>
+                            <td>{{ item['expiry_date'] }}</td>
+                            <td>{{ item['supplier_name'] or 'N/A' }}</td>
+
+                            <td>
+                                {% if item['expiry_status'] == 'Expired' %}
+                                    <span class="status expired">Expired</span>
+                                {% elif item['expiry_status'] == 'Expiring Soon' %}
+                                    <span class="status soon">Expiring Soon</span>
+                                {% else %}
+                                    <span class="status safe">Safe</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No inventory batches found. Add stock to see expiry details.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

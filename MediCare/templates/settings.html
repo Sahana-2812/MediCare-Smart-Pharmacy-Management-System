@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | MediCare</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263b35;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #123c32;
+            color: white;
+            padding: 28px 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .sidebar h4 {
+            color: #a9c0b6;
+            font-size: 11px;
+            margin: 22px 12px 10px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #246b55;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 35px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 27px;
+            color: #183d32;
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            color: #77847f;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000008;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #214b3d;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #42584d;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d7e1dc;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #77847f;
+        }
+
+        .save {
+            margin-top: 22px;
+            border: none;
+            border-radius: 7px;
+            padding: 13px 22px;
+            background: #246b55;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save:hover {
+            background: #174b3b;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            background: #e4f5e9;
+            color: #218653;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        @media(max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 22px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">MediCare</div>
+
+        <h4>MAIN MENU</h4>
+
+        <a href="{{ url_for('dashboard') }}" class="menu-item">Dashboard</a>
+        <a href="{{ url_for('medicines') }}" class="menu-item">Medicine Catalogue</a>
+        <a href="{{ url_for('inventory') }}" class="menu-item">Inventory Management</a>
+        <a href="{{ url_for('availability') }}" class="menu-item">Medicine Availability</a>
+
+        <h4>MANAGEMENT</h4>
+
+        <a href="{{ url_for('expiry') }}" class="menu-item">Expiry Management</a>
+        <a href="{{ url_for('billing') }}" class="menu-item">Billing</a>
+        <a href="{{ url_for('sales_history') }}" class="menu-item">Sales History</a>
+
+        <h4>OTHER</h4>
+
+        <a href="{{ url_for('settings') }}" class="menu-item active">
+            Settings
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <h1>Settings</h1>
+            <p class="subtitle">
+                Manage pharmacy details and system preferences.
+            </p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {% if category == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('settings') }}">
+
+            <section class="card">
+
+                <h2>Pharmacy Information</h2>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label>Pharmacy Name *</label>
+                        <input
+                            type="text"
+                            name="pharmacy_name"
+                            value="{{ settings.pharmacy_name }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Contact Number</label>
+                        <input
+                            type="tel"
+                            name="phone"
+                            value="{{ settings.phone }}"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Email Address</label>
+                        <input
+                            type="email"
+                            name="email"
+                            value="{{ settings.email }}"
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label>Pharmacy Address</label>
+                        <textarea name="address">{{ settings.address }}</textarea>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Inventory & Billing Preferences</h2>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label>Default Reorder Level</label>
+
+                        <input
+                            type="number"
+                            name="default_reorder_level"
+                            min="0"
+                            value="{{ settings.default_reorder_level }}"
+                            required
+                        >
+
+                        <span class="hint">
+                            Default preference for future stock entries.
+                        </span>
+                    </div>
+
+                    <div class="field">
+                        <label>Default Tax Rate (%)</label>
+
+                        <input
+                            type="number"
+                            name="tax_rate"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            value="{{ settings.tax_rate }}"
+                            required
+                        >
+
+                        <span class="hint">
+                            Stored as a preference. It does not yet calculate invoice tax.
+                        </span>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="save">
+                    Save Settings
+                </button>
+
+            </section>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

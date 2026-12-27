@@ -1,0 +1,866 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | MediCare</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263b35;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #123c32;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 18px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .sidebar h4 {
+            font-size: 11px;
+            color: #a9c4ba;
+            margin: 25px 10px 12px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            border-radius: 7px;
+            color: white !important;
+            text-decoration: none !important;
+            font-size: 14px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #246b55;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #183d32;
+            font-size: 27px;
+        }
+
+        .description {
+            color: #718078;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            color: #183d32;
+            font-size: 21px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #42584d;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d7e1dc;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+            color: #263b35;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #246b55;
+        }
+
+        input[readonly] {
+            background: #edf4f0;
+            color: #246b55;
+            font-weight: bold;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #84928a;
+        }
+
+        .profit-box {
+            background: #e4f5e9;
+            border: 1px solid #c5e8d0;
+            padding: 16px;
+            border-radius: 8px;
+            color: #218653;
+        }
+
+        .profit-box strong {
+            font-size: 22px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            background: #246b55;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 7px;
+            margin-top: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover {
+            background: #174b3b;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #e4f5e9;
+            color: #218653;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        /* Medicine search dropdown */
+
+        .medicine-search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .medicine-search-wrapper input {
+            padding-right: 40px;
+        }
+
+        .dropdown-arrow {
+            position: absolute;
+            right: 15px;
+            top: 14px;
+            color: #60736a;
+            pointer-events: none;
+        }
+
+        .medicine-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            max-height: 260px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #d7e1dc;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+            z-index: 1000;
+        }
+
+        .medicine-option {
+            padding: 13px;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f3f1;
+        }
+
+        .medicine-option:hover {
+            background: #eaf2ee;
+            color: #246b55;
+        }
+
+        .no-results {
+            padding: 14px;
+            color: #89968f;
+            font-size: 13px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #eaf2ee;
+            color: #285443;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #89968f;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">MediCare</div>
+
+    <h4>MAIN MENU</h4>
+
+    <a href="{{ url_for('dashboard') }}" class="menu-item">Dashboard</a>
+    <a href="{{ url_for('medicines') }}" class="menu-item">Medicine Catalogue</a>
+    <a href="{{ url_for('inventory') }}" class="menu-item active">Inventory Management</a>
+    <a href="{{ url_for('availability') }}" class="menu-item">Medicine Availability</a>
+
+    <h4>MANAGEMENT</h4>
+
+    <a href="{{ url_for('expiry') }}" class="menu-item">Expiry Management</a>
+    <a href="{{ url_for('billing') }}" class="menu-item">Billing</a>
+    <a href="{{ url_for('sales_history') }}" class="menu-item">Sales History</a>
+
+    <h4>OTHER</h4>
+    <a href="{{ url_for('settings') }}" class="menu-item">
+        Settings
+    </a>
+    
+
+</aside>
+
+
+<main class="main">
+
+    <div class="header">
+        <h1>Inventory Management</h1>
+        <p class="description">
+            Add and monitor medicine stock with automatic pricing.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {% if category == 'error' %}error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <section class="card">
+
+        <h2>Add Medicine Stock</h2>
+
+        <form method="POST" action="{{ url_for('inventory') }}" id="stockForm">
+
+            <div class="form-grid">
+
+                <!-- Medicine Search -->
+
+                <div class="form-group">
+
+                    <label for="medicine_search">Search Medicine *</label>
+
+                    <div class="medicine-search-wrapper">
+
+                        <input
+                            type="text"
+                            id="medicine_search"
+                            placeholder="Type medicine name or ID..."
+                            autocomplete="off"
+                            required
+                        >
+
+                        <span class="dropdown-arrow">▼</span>
+
+                        <div
+                            class="medicine-dropdown"
+                            id="medicine_dropdown"
+                        ></div>
+
+                    </div>
+
+                    <input
+                        type="hidden"
+                        name="medicine_id"
+                        id="medicine_id"
+                        required
+                    >
+
+                    <span class="hint" id="medicine_message">
+                        Search and select a medicine.
+                    </span>
+
+                </div>
+
+
+                <!-- Batch Number -->
+
+                <div class="form-group">
+
+                    <label>Batch Number</label>
+
+                    <input
+                        type="text"
+                        name="batch_number"
+                        value="{{ generated_batch }}"
+                        readonly
+                        required
+                    >
+
+                    <span class="hint">
+                        Automatically generated internal batch reference.
+                    </span>
+
+                </div>
+
+
+                <!-- Quantity -->
+
+                <div class="form-group">
+
+                    <label for="quantity">Quantity *</label>
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="quantity"
+                        min="1"
+                        placeholder="Enter quantity"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Purchase Price -->
+
+                <div class="form-group">
+
+                    <label for="purchase_price">Purchase Price (₹) *</label>
+
+                    <input
+                        type="number"
+                        name="purchase_price"
+                        id="purchase_price"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter first purchase price"
+                        required
+                    >
+
+                    <span class="hint" id="purchase_message">
+                        First-time purchase: enter the actual supplier price.
+                    </span>
+
+                </div>
+
+
+                <!-- Selling Price -->
+
+                <div class="form-group">
+
+                    <label for="selling_price">
+                        Selling Price (₹) - 25% Markup
+                    </label>
+
+                    <input
+                        type="number"
+                        id="selling_price"
+                        readonly
+                        placeholder="Automatically calculated"
+                    >
+
+                    <span class="hint">
+                        Automatically calculated from purchase price.
+                    </span>
+
+                </div>
+
+
+                <!-- Profit -->
+
+                <div class="form-group">
+
+                    <label>Profit Per Unit (₹)</label>
+
+                    <div class="profit-box">
+                        Estimated profit per unit
+                        <strong id="profit">₹0.00</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- Expiry -->
+
+                <div class="form-group">
+
+                    <label for="expiry_date">Expiry Date *</label>
+
+                    <input
+                        type="date"
+                        name="expiry_date"
+                        id="expiry_date"
+                        min="{{ today }}"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Supplier -->
+
+                <div class="form-group">
+
+                    <label for="supplier_name">Supplier Name</label>
+
+                    <input
+                        type="text"
+                        name="supplier_name"
+                        id="supplier_name"
+                        list="supplier_options"
+                        placeholder="Search or enter supplier"
+                    >
+
+                    <datalist id="supplier_options">
+                        {% for supplier in suppliers %}
+                            <option value="{{ supplier['supplier_name'] }}"></option>
+                        {% endfor %}
+                    </datalist>
+
+                </div>
+
+
+                <!-- Reorder Level -->
+
+                <div class="form-group">
+
+                    <label for="reorder_level">Reorder Level</label>
+
+                    <input
+                        type="number"
+                        name="reorder_level"
+                        id="reorder_level"
+                        min="0"
+                        value="10"
+                    >
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                + Add Stock
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Current Inventory -->
+
+    <section class="card">
+
+        <h2>Current Inventory</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Medicine ID</th>
+                        <th>Medicine Name</th>
+                        <th>Batch Number</th>
+                        <th>Quantity</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>Expiry Date</th>
+                        <th>Supplier</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in inventory %}
+
+                    <tr>
+                        <td>{{ item['medicine_id'] }}</td>
+                        <td><strong>{{ item['medicine_name'] }}</strong></td>
+                        <td>{{ item['batch_number'] }}</td>
+                        <td>{{ item['quantity'] }}</td>
+                        <td>₹{{ "%.2f"|format(item['purchase_price']|float) }}</td>
+                        <td>₹{{ "%.2f"|format(item['selling_price']|float) }}</td>
+                        <td>{{ item['expiry_date'] }}</td>
+                        <td>{{ item['supplier_name'] or 'N/A' }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No inventory records found. Add stock above.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Medicine Data from Flask -->
+
+<script id="medicine-data" type="application/json">
+[
+    {% for medicine in medicines %}
+    {
+        "id": {{ medicine['id'] | tojson }},
+        "name": {{ medicine['name'] | tojson }},
+        "lastPurchasePrice":
+            {% if medicine['last_purchase_price'] is not none %}
+                {{ medicine['last_purchase_price'] | float | tojson }}
+            {% else %}
+                null
+            {% endif %}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
+
+
+<script>
+
+    // Read medicine data supplied by Flask
+
+    const medicineData = JSON.parse(
+        document.getElementById("medicine-data").textContent
+    );
+
+    const medicineInput = document.getElementById("medicine_search");
+    const medicineIdInput = document.getElementById("medicine_id");
+    const medicineDropdown = document.getElementById("medicine_dropdown");
+    const medicineMessage = document.getElementById("medicine_message");
+
+    const purchaseInput = document.getElementById("purchase_price");
+    const sellingInput = document.getElementById("selling_price");
+    const profitDisplay = document.getElementById("profit");
+    const purchaseMessage = document.getElementById("purchase_message");
+
+    const stockForm = document.getElementById("stockForm");
+
+
+    // Display filtered medicines
+
+    function showMedicines(searchText) {
+
+        const query = searchText.trim().toLowerCase();
+
+        medicineDropdown.innerHTML = "";
+
+        if (!query) {
+            medicineDropdown.style.display = "none";
+            return;
+        }
+
+        const filteredMedicines = medicineData
+            .filter(function(medicine) {
+
+                const medicineName = String(medicine.name).toLowerCase();
+                const medicineId = String(medicine.id);
+
+                return medicineName.includes(query) ||
+                       medicineId.includes(query);
+
+            })
+            .slice(0, 100);
+
+        if (filteredMedicines.length === 0) {
+
+            medicineDropdown.innerHTML =
+                '<div class="no-results">No matching medicines found.</div>';
+
+            medicineDropdown.style.display = "block";
+            return;
+        }
+
+        filteredMedicines.forEach(function(medicine) {
+
+            const option = document.createElement("div");
+
+            option.className = "medicine-option";
+
+            option.textContent =
+                medicine.name + " (ID: " + medicine.id + ")";
+
+            option.addEventListener("click", function() {
+
+                selectMedicine(medicine);
+
+            });
+
+            medicineDropdown.appendChild(option);
+
+        });
+
+        medicineDropdown.style.display = "block";
+
+    }
+
+
+    // Select a medicine
+
+    function selectMedicine(medicine) {
+
+        medicineInput.value =
+            medicine.name + " (ID: " + medicine.id + ")";
+
+        medicineIdInput.value = medicine.id;
+
+        medicineDropdown.style.display = "none";
+
+        medicineMessage.textContent =
+            "Selected: " + medicine.name +
+            " | Medicine ID: " + medicine.id;
+
+        medicineMessage.style.color = "#218653";
+
+
+        // Load previous purchase price
+
+        if (medicine.lastPurchasePrice !== null) {
+
+            purchaseInput.value =
+                Number(medicine.lastPurchasePrice).toFixed(2);
+
+            purchaseMessage.textContent =
+                "Last saved purchase price loaded automatically. " +
+                "Change it if supplier price differs.";
+
+        } else {
+
+            purchaseInput.value = "";
+
+            purchaseMessage.textContent =
+                "First purchase: enter the actual supplier invoice price.";
+
+        }
+
+        calculatePrice();
+
+    }
+
+
+    // Search while typing
+
+    medicineInput.addEventListener("input", function() {
+
+        medicineIdInput.value = "";
+
+        medicineMessage.textContent =
+            "Select a medicine from the suggestions.";
+
+        medicineMessage.style.color = "#c0392b";
+
+        purchaseInput.value = "";
+
+        calculatePrice();
+
+        showMedicines(this.value);
+
+    });
+
+
+    // Show dropdown on focus if text exists
+
+    medicineInput.addEventListener("focus", function() {
+
+        if (this.value.trim()) {
+            showMedicines(this.value);
+        }
+
+    });
+
+
+    // Hide dropdown when clicking outside
+
+    document.addEventListener("click", function(event) {
+
+        if (!event.target.closest(".medicine-search-wrapper")) {
+
+            medicineDropdown.style.display = "none";
+
+        }
+
+    });
+
+
+    // Calculate selling price and profit
+
+    function calculatePrice() {
+
+        const purchase = parseFloat(purchaseInput.value);
+
+        if (isNaN(purchase) || purchase <= 0) {
+
+            sellingInput.value = "";
+            profitDisplay.textContent = "₹0.00";
+
+            return;
+
+        }
+
+        const selling =
+            Math.round((purchase * 1.25 + Number.EPSILON) * 100) / 100;
+
+        const profit =
+            Math.round((selling - purchase + Number.EPSILON) * 100) / 100;
+
+        sellingInput.value = selling.toFixed(2);
+
+        profitDisplay.textContent = "₹" + profit.toFixed(2);
+
+    }
+
+
+    purchaseInput.addEventListener("input", calculatePrice);
+
+
+    // Validate before submitting
+
+    stockForm.addEventListener("submit", function(event) {
+
+        if (!medicineIdInput.value) {
+
+            event.preventDefault();
+
+            alert("Please select a medicine from the dropdown.");
+
+            medicineInput.focus();
+
+            return;
+
+        }
+
+        if (
+            purchaseInput.value === "" ||
+            Number(purchaseInput.value) <= 0
+        ) {
+
+            event.preventDefault();
+
+            alert("Please enter a valid purchase price.");
+
+            purchaseInput.focus();
+
+            return;
+
+        }
+
+        if (
+            document.getElementById("quantity").value === "" ||
+            Number(document.getElementById("quantity").value) <= 0
+        ) {
+
+            event.preventDefault();
+
+            alert("Please enter a valid quantity.");
+
+            return;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

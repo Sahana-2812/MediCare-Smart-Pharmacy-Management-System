@@ -1,0 +1,926 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing | MediCare Pharmacy</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263b35;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #123c32;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 18px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .sidebar h4 {
+            font-size: 11px;
+            color: #a9c4ba;
+            margin: 25px 10px 12px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #246b55;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+            color: #183d32;
+        }
+
+        .description {
+            color: #718078;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            color: #183d32;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #42584d;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d7e1dc;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            color: #263b35;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #246b55;
+        }
+
+        .btn {
+            background: #246b55;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #174b3b;
+        }
+
+        .remove-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            background: #922b21;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #eaf2ee;
+            color: #285443;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .total-box {
+            margin-top: 22px;
+            margin-left: auto;
+            max-width: 380px;
+            line-height: 2.3;
+            text-align: right;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .discount-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .discount-row input {
+            width: 120px;
+            text-align: right;
+        }
+
+        .taxable-row {
+            border-top: 1px solid #e1e9e5;
+            padding-top: 8px;
+        }
+
+        .grand-total {
+            color: #1b684c;
+            font-size: 23px;
+            font-weight: bold;
+            border-top: 2px solid #dce8e1;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .message {
+            background: #e4f5e9;
+            color: #218653;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        .gst-note {
+            color: #718078;
+            font-size: 12px;
+            margin-top: 12px;
+            text-align: right;
+        }
+
+        .payment-section {
+            margin-top: 25px;
+            max-width: 400px;
+        }
+
+        .generate-section {
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .sidebar {
+                width: 150px;
+                padding: 15px 10px;
+            }
+
+            .main {
+                margin-left: 150px;
+                padding: 15px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">MediCare</div>
+
+        <h4>MAIN MENU</h4>
+
+        <a href="{{ url_for('dashboard') }}" class="menu-item">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('medicines') }}" class="menu-item">
+            Medicine Catalogue
+        </a>
+
+        <a href="{{ url_for('inventory') }}" class="menu-item">
+            Inventory Management
+        </a>
+
+        <a href="{{ url_for('availability') }}" class="menu-item">
+            Medicine Availability
+        </a>
+
+        <h4>MANAGEMENT</h4>
+
+        <a href="{{ url_for('expiry') }}" class="menu-item">
+            Expiry Management
+        </a>
+
+        <a href="{{ url_for('billing') }}" class="menu-item active">
+            Billing
+        </a>
+
+        <a href="{{ url_for('sales_history') }}" class="menu-item">
+            Sales History
+        </a>
+
+        <h4>OTHER</h4>
+
+        <a href="{{ url_for('settings') }}" class="menu-item">
+            Settings
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <div class="header">
+            <h1>Billing & Invoice</h1>
+
+            <p class="description">
+                Create customer bills and automatically calculate GST.
+            </p>
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="message {% if category == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- CUSTOMER DETAILS -->
+        <section class="card">
+
+            <h2>Customer Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="customer_name">Customer Name</label>
+
+                    <input
+                        type="text"
+                        id="customer_name"
+                        placeholder="Enter customer name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="customer_phone">Customer Phone</label>
+
+                    <input
+                        type="tel"
+                        id="customer_phone"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD MEDICINE -->
+        <section class="card">
+
+            <h2>Add Medicine to Bill</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="medicine_id">
+                        Select Medicine
+                    </label>
+
+                    <select id="medicine_id">
+
+                        <option value="">
+                            Select medicine
+                        </option>
+
+                        {% for medicine in medicines %}
+
+                            <option
+                                value="{{ medicine['medicine_id'] }}"
+                                data-price="{{ medicine['selling_price'] }}"
+                                data-stock="{{ medicine['available_quantity'] }}"
+                            >
+                                {{ medicine['name'] }}
+                                (Stock: {{ medicine['available_quantity'] }})
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="quantity">
+                        Quantity
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        min="1"
+                        value="1"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn"
+                onclick="addMedicine()"
+                style="margin-top:20px;"
+            >
+                + Add Medicine
+            </button>
+
+        </section>
+
+
+        <!-- BILL ITEMS -->
+        <section class="card">
+
+            <h2>Bill Items</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="bill_items">
+
+                        <tr id="empty_row">
+
+                            <td colspan="5" style="text-align:center;">
+                                No medicines added yet.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- BILL CALCULATION -->
+            <div class="total-box">
+
+                <div class="total-row">
+                    <span>Subtotal:</span>
+
+                    <strong>
+                        ₹<span id="subtotal">0.00</span>
+                    </strong>
+                </div>
+
+
+                <div class="discount-row">
+
+                    <span>Discount (₹):</span>
+
+                    <input
+                        type="number"
+                        id="discount"
+                        value="0"
+                        min="0"
+                        step="0.01"
+                        oninput="calculateTotal()"
+                    >
+
+                </div>
+
+
+                <div class="total-row taxable-row">
+
+                    <span>Taxable Amount:</span>
+
+                    <strong>
+                        ₹<span id="taxable">0.00</span>
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row">
+
+                    <span>CGST (2.5%):</span>
+
+                    <strong>
+                        ₹<span id="cgst">0.00</span>
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row">
+
+                    <span>SGST (2.5%):</span>
+
+                    <strong>
+                        ₹<span id="sgst">0.00</span>
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row grand-total">
+
+                    <span>Grand Total:</span>
+
+                    <strong>
+                        ₹<span id="total">0.00</span>
+                    </strong>
+
+                </div>
+
+                <p class="gst-note">
+                    Total GST: 5% (CGST 2.5% + SGST 2.5%)
+                </p>
+
+            </div>
+
+
+            <!-- PAYMENT METHOD -->
+            <div class="payment-section">
+
+                <div class="form-group">
+
+                    <label for="payment_method">
+                        Payment Method
+                    </label>
+
+                    <select id="payment_method">
+
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- GENERATE INVOICE -->
+            <div class="generate-section">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="createBill()"
+                >
+                    Generate Invoice
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        let billItems = [];
+
+
+        // ADD MEDICINE
+        function addMedicine() {
+
+            const select = document.getElementById("medicine_id");
+
+            const quantityInput = document.getElementById("quantity");
+
+            const option = select.options[select.selectedIndex];
+
+            if (!select.value) {
+                alert("Please select a medicine.");
+                return;
+            }
+
+            const medicineId = parseInt(select.value);
+
+            const medicineName = option.text
+                .split("(Stock:")[0]
+                .trim();
+
+            const price = parseFloat(option.dataset.price);
+
+            const stock = parseInt(option.dataset.stock);
+
+            const quantity = parseInt(quantityInput.value);
+
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                alert("Enter a valid quantity.");
+                return;
+            }
+
+            if (!Number.isFinite(price) || price < 0) {
+                alert("Invalid medicine price.");
+                return;
+            }
+
+            const existing = billItems.find(
+                item => item.medicine_id === medicineId
+            );
+
+            const alreadyAdded = existing
+                ? existing.quantity
+                : 0;
+
+            if (quantity + alreadyAdded > stock) {
+                alert(
+                    "Insufficient stock. Available: " + stock
+                );
+                return;
+            }
+
+            if (existing) {
+
+                existing.quantity += quantity;
+
+            } else {
+
+                billItems.push({
+
+                    medicine_id: medicineId,
+
+                    name: medicineName,
+
+                    quantity: quantity,
+
+                    unit_price: price
+
+                });
+
+            }
+
+            select.value = "";
+
+            quantityInput.value = 1;
+
+            renderBill();
+
+        }
+
+
+        // DISPLAY BILL ITEMS
+        function renderBill() {
+
+            const tbody = document.getElementById("bill_items");
+
+            tbody.innerHTML = "";
+
+            if (billItems.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align:center;">
+                            No medicines added yet.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+            billItems.forEach((item, index) => {
+
+                const itemSubtotal =
+                    item.quantity * item.unit_price;
+
+                const row = document.createElement("tr");
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = item.name;
+
+                const quantityCell = document.createElement("td");
+                quantityCell.textContent = item.quantity;
+
+                const priceCell = document.createElement("td");
+                priceCell.textContent =
+                    "₹" + item.unit_price.toFixed(2);
+
+                const subtotalCell = document.createElement("td");
+                subtotalCell.textContent =
+                    "₹" + itemSubtotal.toFixed(2);
+
+                const actionCell = document.createElement("td");
+
+                const removeButton = document.createElement("button");
+
+                removeButton.type = "button";
+                removeButton.className = "remove-btn";
+                removeButton.textContent = "Remove";
+
+                removeButton.onclick = function() {
+                    removeMedicine(index);
+                };
+
+                actionCell.appendChild(removeButton);
+
+                row.appendChild(nameCell);
+                row.appendChild(quantityCell);
+                row.appendChild(priceCell);
+                row.appendChild(subtotalCell);
+                row.appendChild(actionCell);
+
+                tbody.appendChild(row);
+
+            });
+
+            calculateTotal();
+
+        }
+
+
+        // REMOVE MEDICINE
+        function removeMedicine(index) {
+
+            billItems.splice(index, 1);
+
+            renderBill();
+
+        }
+
+
+        // CALCULATE SUBTOTAL, DISCOUNT AND GST
+        function calculateTotal() {
+
+            const subtotal = billItems.reduce(
+
+                (sum, item) => {
+                    return sum + item.quantity * item.unit_price;
+                },
+
+                0
+
+            );
+
+            let discount = parseFloat(
+                document.getElementById("discount").value
+            ) || 0;
+
+            discount = Math.max(
+                0,
+                Math.min(discount, subtotal)
+            );
+
+            const taxable = subtotal - discount;
+
+            // Calculate CGST and SGST separately.
+            const cgst = Math.round(taxable * 2.5) / 100;
+
+            const sgst = Math.round(taxable * 2.5) / 100;
+
+            const grandTotal = taxable + cgst + sgst;
+
+
+            document.getElementById("subtotal").textContent =
+                subtotal.toFixed(2);
+
+            document.getElementById("taxable").textContent =
+                taxable.toFixed(2);
+
+            document.getElementById("cgst").textContent =
+                cgst.toFixed(2);
+
+            document.getElementById("sgst").textContent =
+                sgst.toFixed(2);
+
+            document.getElementById("total").textContent =
+                grandTotal.toFixed(2);
+
+        }
+
+
+        // GENERATE INVOICE
+        function createBill() {
+
+            if (billItems.length === 0) {
+
+                alert("Please add at least one medicine.");
+
+                return;
+
+            }
+
+            const discount = parseFloat(
+                document.getElementById("discount").value
+            ) || 0;
+
+            const subtotal = billItems.reduce(
+
+                (sum, item) => {
+                    return sum + item.quantity * item.unit_price;
+                },
+
+                0
+
+            );
+
+            if (
+                !Number.isFinite(discount) ||
+                discount < 0 ||
+                discount > subtotal
+            ) {
+
+                alert("Please enter a valid discount.");
+
+                return;
+
+            }
+
+
+            // Send all data in the JSON structure
+            // expected by the Flask billing route.
+            const billData = {
+
+                customer_name:
+                    document.getElementById("customer_name").value.trim(),
+
+                customer_phone:
+                    document.getElementById("customer_phone").value.trim(),
+
+                payment_method:
+                    document.getElementById("payment_method").value,
+
+                discount: discount,
+
+                items: billItems.map(item => ({
+
+                    medicine_id: item.medicine_id,
+
+                    quantity: item.quantity
+
+                }))
+
+            };
+
+
+            const form = document.createElement("form");
+
+            form.method = "POST";
+
+            form.action = "{{ url_for('billing') }}";
+
+
+            const input = document.createElement("input");
+
+            input.type = "hidden";
+
+            input.name = "bill_data";
+
+            input.value = JSON.stringify(billData);
+
+
+            form.appendChild(input);
+
+            document.body.appendChild(form);
+
+            form.submit();
+
+        }
+
+
+        // Initial calculation
+        calculateTotal();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Availability | MediCare</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263b35;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #123c32;
+            position: fixed;
+            padding: 25px 18px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .sidebar h4 {
+            font-size: 11px;
+            color: #a9c4ba;
+            margin: 25px 10px 12px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            border-radius: 7px;
+            color: white !important;
+            text-decoration: none !important;
+            font-size: 14px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #246b55;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+            color: #183d32;
+        }
+
+        .description {
+            color: #718078;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .user {
+            background: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #183d32;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #d7e1dc;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        button {
+            background: #246b55;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #174b3b;
+        }
+
+        .clear {
+            padding: 12px 18px;
+            background: #edf2ef;
+            color: #345448;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #eaf2ee;
+            color: #285443;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .available {
+            color: #18834e;
+            font-weight: bold;
+        }
+
+        .out {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #89968f;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">MediCare</div>
+
+        <h4>MAIN MENU</h4>
+
+        <a href="{{ url_for('dashboard') }}" class="menu-item">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('medicines') }}" class="menu-item">
+            Medicine Catalogue
+        </a>
+
+        <a href="{{ url_for('inventory') }}" class="menu-item">
+            Inventory Management
+        </a>
+
+        <a href="{{ url_for('availability') }}" class="menu-item active">
+            Medicine Availability
+        </a>
+
+        <h4>MANAGEMENT</h4>
+
+        <a href="#" class="menu-item">Billing</a>
+        <a href="{{ url_for('expiry') }}" class="menu-item">
+            Expiry Management
+        </a>
+        <a href="{{ url_for('sales_history') }}" class="menu-item">
+            Sales History
+        </a>
+
+        <h4>OTHER</h4>
+
+        <a href="{{ url_for('settings') }}" class="menu-item">
+            Settings
+        </a>
+
+    </aside>
+
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Medicine Availability</h1>
+                <p class="description">
+                    Check real-time stock availability of medicines.
+                </p>
+            </div>
+
+            <div class="user">Administrator</div>
+        </div>
+
+
+        <section class="card">
+
+            <h2>Check Medicine Stock</h2>
+
+            <form method="GET"
+                  action="{{ url_for('availability') }}"
+                  class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search medicine by name or ID..."
+                    value="{{ search_query }}"
+                >
+
+                <button type="submit">Search</button>
+
+                <a href="{{ url_for('availability') }}" class="clear">
+                    Clear
+                </a>
+
+            </form>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Medicine ID</th>
+                            <th>Medicine Name</th>
+                            <th>Manufacturer</th>
+                            <th>Available Quantity</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for medicine in medicines %}
+
+                        <tr>
+
+                            <td>{{ medicine['medicine_id'] }}</td>
+
+                            <td>
+                                <strong>{{ medicine['name'] }}</strong>
+                            </td>
+
+                            <td>
+                                {{ medicine['manufacturer_name'] or 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ medicine['available_quantity'] }}
+                            </td>
+
+                            <td>
+                                {% if medicine['available_quantity'] > 0 %}
+                                    <span class="available">Available</span>
+                                {% else %}
+                                    <span class="out">Out of Stock</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No medicines found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

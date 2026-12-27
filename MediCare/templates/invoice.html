@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Invoice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            padding: 30px;
+            color: #24352f;
+        }
+        .invoice {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #246b55;
+            padding-bottom: 15px;
+        }
+        h1 { color: #246b55; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #eaf2ee; }
+        .totals {
+            margin-top: 25px;
+            text-align: right;
+            line-height: 2;
+        }
+        .total {
+            font-size: 22px;
+            font-weight: bold;
+            color: #246b55;
+        }
+        .actions {
+            margin-top: 25px;
+            text-align: center;
+        }
+        button {
+            background: #246b55;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .invoice { box-shadow: none; }
+            .actions { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="invoice">
+    <div class="header">
+        <div>
+            <h1>MediCare Pharmacy</h1>
+            <p>Medicine Sales Invoice</p>
+        </div>
+        <div>
+            <strong>Invoice:</strong> {{ sale.invoice_number }}<br>
+            <strong>Date:</strong> {{ sale.sale_date }}
+        </div>
+    </div>
+
+    <h3>Customer Details</h3>
+    <p><strong>Name:</strong> {{ sale.customer_name or 'Walk-in Customer' }}</p>
+    <p><strong>Phone:</strong> {{ sale.customer_phone or 'N/A' }}</p>
+
+    <h3>Medicine Details</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in sale_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unit_price }}</td>
+                <td>₹{{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-section">
+
+    <p>
+        Subtotal:
+        ₹{{ "%.2f"|format(sale.subtotal|float) }}
+    </p>
+
+    <p>
+        Discount:
+        ₹{{ "%.2f"|format(sale.discount|float) }}
+    </p>
+
+    <p>
+        Taxable Amount:
+        ₹{{ "%.2f"|format((sale.subtotal - sale.discount)|float) }}
+    </p>
+
+    <p>
+        CGST (2.5%):
+        ₹{{ "%.2f"|format(sale.cgst|float) }}
+    </p>
+
+    <p>
+        SGST (2.5%):
+        ₹{{ "%.2f"|format(sale.sgst|float) }}
+    </p>
+
+    <h2>
+        Grand Total:
+        ₹{{ "%.2f"|format(sale.total_amount|float) }}
+    </h2>
+
+</div>
+    <h3 style="text-align:center; margin-top:35px;">
+        Thank you for shopping with MediCare!
+    </h3>
+
+    <div class="actions">
+        <button onclick="window.print()">Print Invoice</button>
+        <button onclick="window.location.href='{{ url_for('billing') }}'">
+            New Bill
+        </button>
+    </div>
+</div>
+</body>
+</html>
